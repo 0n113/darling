@@ -112,6 +112,14 @@ if(${CMAKE_C_COMPILER_ID} STREQUAL "Clang" AND ${CMAKE_C_COMPILER_VERSION} VERSI
 	set(ASM_IGNORED_WARNINGS "${ASM_IGNORED_WARNINGS} -Wno-undef-prefix")
 endif()
 
+# Darling-Eigenbau p16: Clang 23 macht aus @[] und @{} Verweise auf __NSArray0__struct,
+# das Darlings Foundation nicht bereitstellt (Linkfehler in CFNetwork). Abschalten.
+include(CheckCCompilerFlag)
+check_c_compiler_flag("-fno-objc-constant-literals" HAVE_NO_OBJC_CONSTANT_LITERALS)
+if(HAVE_NO_OBJC_CONSTANT_LITERALS)
+	set(IGNORED_WARNINGS "${IGNORED_WARNINGS} -fno-objc-constant-literals")
+endif()
+
 SET(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${IGNORED_WARNINGS}")
 SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${IGNORED_WARNINGS}")
 set(CMAKE_ASM_FLAGS "${CMAKE_ASM_FLAGS} ${ASM_IGNORED_WARNINGS}")
